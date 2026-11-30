@@ -1,6 +1,6 @@
 /* Rockport map page: the game's menu look (see ../mw.css) around the game's own map */
 
-.map-main { padding: 78px clamp(12px, 3vw, 40px) 0; max-width: 1640px; margin: 0 auto; }
+.map-main { padding: 78px clamp(12px, 3vw, 40px) 40px; max-width: 1640px; margin: 0 auto; }
 .map-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 30px; flex-wrap: wrap; margin: 0 0 16px; }
 .map-head .crumb { margin: 0 0 8px; }
 .map-head h1 { margin: 0; line-height: 0; }
@@ -111,8 +111,6 @@ html.map-max, html.map-max body { overflow: hidden; }
 #svg .lbl-boro { font-weight: 700; font-size: 150px; fill: #fff; stroke-width: 22px; letter-spacing: .02em; }
 #svg .lbl-lm { font-size: 11.5px; font-weight: 500; fill: #f0f0f0; stroke-width: 3.5px; }
 #svg .lbl-place { font-size: 12.5px; font-weight: 700; font-style: italic; fill: #ffd27a; stroke-width: 3.5px; letter-spacing: .02em; }
-#svg .lbl-place.community { fill: #c9b6ff; }
-.tip .tag-community { font: 600 10px var(--cond); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: #120d04; background: #c9b6ff; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
 #svg .lbl-nz { font-weight: 700; font-size: 11px; fill: #e6e6e6; stroke-width: 3.5px; letter-spacing: .1em; }
 #svg .lbl-street { font-weight: 600; fill: #fff; stroke-width: calc(var(--u) * 3.5px); font-size: calc(var(--u) * 11px); letter-spacing: .03em; }
 /* names wait until there is room for them */

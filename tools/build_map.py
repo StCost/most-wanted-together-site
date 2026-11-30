@@ -91,7 +91,7 @@ for s in loc["streets"]["items"]:
     if best[0] > best[-2]: best = [v for i in range(len(best) - 2, -1, -2) for v in best[i:i + 2]]
     sign = (s.get("highway_sign") or {}).get("text")
     streets.append(dict(id=s["street_id"], name=s.get("name"), conf=s.get("name_confidence"), sign=sign,
-                        kind=s.get("place_kind") or "street", color=hexc(lighten(base)), paths=paths, label=best))
+                        kind=s.get("place_kind") or "street", radio=s.get("radio_name"), color=hexc(lighten(base)), paths=paths, label=best))
 
 # ---- places: area names that are not streets (neighbourhoods, parks, a stadium...), from the community check
 # of the street names (locations.json "community") plus street-area names whose place_kind is not "street".
@@ -101,6 +101,9 @@ for c in (loc.get("community") or {}).get("items", []):
     x, y = c.get("px_4096") or [round(v) for v in w2p(*c["world_xy"])]
     areas.append(dict(name=c["name"], kind=c.get("kind", "place"), community=c.get("confidence") == "community",
                        note=c.get("note"), x=int(x), y=int(y)))
+# a community name that is a street is shown on the street itself; a landmark of the same name gives way to the place
+street_names = {s["name"] for s in streets if s["kind"] == "street"}
+areas = [a for a in areas if not (a["kind"] == "street" and a["name"] in street_names)]
 have = {p["name"] for p in areas}
 for s in streets:
     if s["kind"] != "street" and s["name"] and s["name"] not in have:
@@ -115,7 +118,7 @@ mk = loc["markers"]["items"]
 pts["tollbooths"] = [[round(v) for v in w2p(*m["world_xyz"][:2])] for m in mk if m["type"] == "TollboothMarker"]
 pts["garages"] = [[round(v) for v in w2p(*m["world_xyz"][:2])] for m in mk if m["type"] == "GarageMarker"]
 landmarks = [dict(name=l["name"], x=round(w2p(*l["world_xy"])[0]), y=round(w2p(*l["world_xy"])[1]))
-             for l in loc["landmarks"]["items"]]
+             for l in loc["landmarks"]["items"] if l["name"] not in have]
 nozone = [dict(x=round(w2p(*s["world_xy"])[0]), y=round(w2p(*s["world_xy"])[1]), road_m=s["road_m"],
                next_to=[t.title() for t in s["next_to"]], streets=s["street_ids"])
           for s in loc["no_zone_roads"]["spots"]]

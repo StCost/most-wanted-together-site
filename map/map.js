@@ -35,7 +35,9 @@
   const streetEls = {};
   for (const s of named) {
     const SRC = { sign: "road sign", checked: "police radio, race list", high: "police radio", medium: "police radio", low: "police radio (unclear)" };
-    const note = `<small>Source: ${SRC[s.conf] || "police radio"}</small>`;
+    const note = s.conf === "community"
+      ? `<small>Source: players${s.radio ? `, police radio ("${esc(s.radio)}")` : ""}</small>`
+      : `<small>Source: ${SRC[s.conf] || "police radio"}</small>`;
     const g = el("g", { class: "street", "data-tip": `<b>${s.id}</b> ${esc(s.name)}${note}` }, gStreets);
     const d = s.paths.map((p) => "M" + p.join(" ")).join("");
     el("path", { d, stroke: s.color }, g);
@@ -90,15 +92,13 @@
     }
   }
 
-  // places: neighbourhoods, parks, the stadium... Names only players know get a small "community" tag
+  // places: neighbourhoods, parks, the stadium...
   const gPlaces = group("places-area");
   for (const p of data.places || []) {
-    const kind = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
-    const tag = p.community ? ' <i class="tag-community">community</i>' : "";
-    const note = p.community && p.note ? `<small>${esc(p.note)}</small>` : "";
-    const g = pin(gPlaces, p.x, p.y, `<b>${esc(p.name)}</b>${tag}<small>${esc(kind)}${p.community ? " · named by players, not in the game files" : ""}</small>${note}`);
-    el("circle", { class: "shape", r: 4, fill: p.community ? "#c9b6ff" : "#ffd27a" }, g);
-    const t = el("text", { class: "lbl-place" + (p.community ? " community" : ""), x: 8, dy: "0.35em" }, g);
+    const kind = p.kind.replace(/\s*\(.*\)$/, "");
+    const g = pin(gPlaces, p.x, p.y, `<b>${esc(p.name)}</b><small>${esc(kind.charAt(0).toUpperCase() + kind.slice(1))}</small>`);
+    el("circle", { class: "shape", r: 4, fill: "#ffd27a" }, g);
+    const t = el("text", { class: "lbl-place", x: 8, dy: "0.35em" }, g);
     t.textContent = p.name;
   }
 
