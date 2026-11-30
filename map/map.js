@@ -35,7 +35,8 @@
   const streetEls = {};
   for (const s of named) {
     const SRC = { sign: "road sign", checked: "police radio, race list", high: "police radio", medium: "police radio", low: "police radio (unclear)" };
-    const note = s.conf === "community"
+    const note = s.conf === "unnamed" ? ""
+      : s.conf === "community"
       ? `<small>Source: players${s.radio ? `, police radio ("${esc(s.radio)}")` : ""}</small>`
       : s.conf === "checked" && s.via?.length
         ? `<small>Source: police radio, ${s.via.join(", ")}</small>`
