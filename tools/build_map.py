@@ -91,7 +91,21 @@ for s in loc["streets"]["items"]:
     if best[0] > best[-2]: best = [v for i in range(len(best) - 2, -1, -2) for v in best[i:i + 2]]
     sign = (s.get("highway_sign") or {}).get("text")
     streets.append(dict(id=s["street_id"], name=s.get("name"), conf=s.get("name_confidence"), sign=sign,
-                        color=hexc(lighten(base)), paths=paths, label=best))
+                        kind=s.get("place_kind") or "street", color=hexc(lighten(base)), paths=paths, label=best))
+
+# ---- places: area names that are not streets (neighbourhoods, parks, a stadium...), from the community check
+# of the street names (locations.json "community") plus street-area names whose place_kind is not "street".
+# confidence "community" = known from players only, not found in the game files; shown with a "community" tag.
+areas = []
+for c in (loc.get("community") or {}).get("items", []):
+    x, y = c.get("px_4096") or [round(v) for v in w2p(*c["world_xy"])]
+    areas.append(dict(name=c["name"], kind=c.get("kind", "place"), community=c.get("confidence") == "community",
+                       note=c.get("note"), x=int(x), y=int(y)))
+have = {p["name"] for p in areas}
+for s in streets:
+    if s["kind"] != "street" and s["name"] and s["name"] not in have:
+        q = s["label"]; mid = len(q) // 4 * 2
+        areas.append(dict(name=s["name"], kind=s["kind"], community=False, note=None, x=round(q[mid]), y=round(q[mid + 1])))
 
 # ---- points
 gp = loc["gameplay_places"]
@@ -153,7 +167,7 @@ EVENT_KINDS = {k: v for k, v in EVENT_KINDS.items() if v}
 signs = [dict(text=h["text"], borough=h.get("borough"), pts=[[round(v) for v in w2p(*p)] for p in h["world_xy"]])
          for h in (loc.get("highway_signs") or {}).get("items", [])]
 
-data = dict(size=SZ, image=IMG, signs=signs,
+data = dict(size=SZ, image=IMG, signs=signs, places=areas,
             boroughs=[dict(name=k.title(), x=x, y=y) for k, (x, y) in BPOS.items()],
             neighbourhoods=neigh, streets=streets, landmarks=landmarks, nozone=nozone,
             kinds={k: dict(label=v[0], color=hexc(v[1]), icon=v[2], pts=pts[k]) for k, v in KINDS.items()},

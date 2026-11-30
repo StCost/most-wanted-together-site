@@ -29,7 +29,8 @@
       "data-tip": `<b>${esc(n.name)}</b><small>${esc(n.borough)}</small>` }, gHoods);
   }
 
-  const named = data.streets.filter((s) => s.name);
+  // only real streets are drawn as streets; neighbourhoods, parks and the like are in the "places" layer
+  const named = data.streets.filter((s) => s.name && (s.kind || "street") === "street");
   const gStreets = group("streets");
   const streetEls = {};
   for (const s of named) {
@@ -89,6 +90,18 @@
     }
   }
 
+  // places: neighbourhoods, parks, the stadium... Names only players know get a small "community" tag
+  const gPlaces = group("places-area");
+  for (const p of data.places || []) {
+    const kind = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
+    const tag = p.community ? ' <i class="tag-community">community</i>' : "";
+    const note = p.community && p.note ? `<small>${esc(p.note)}</small>` : "";
+    const g = pin(gPlaces, p.x, p.y, `<b>${esc(p.name)}</b>${tag}<small>${esc(kind)}${p.community ? " · named by players, not in the game files" : ""}</small>${note}`);
+    el("circle", { class: "shape", r: 4, fill: p.community ? "#c9b6ff" : "#ffd27a" }, g);
+    const t = el("text", { class: "lbl-place" + (p.community ? " community" : ""), x: 8, dy: "0.35em" }, g);
+    t.textContent = p.name;
+  }
+
   // area names go on top of everything, as on the game's map
   const gHoodNames = el("g", { "data-layer": "hoods" }, svg);
   for (const n of data.neighbourhoods) {
@@ -116,6 +129,7 @@
     streets: '<svg viewBox="0 0 26 22"><path d="M2 15 C 9 4, 16 18, 24 7" fill="none" stroke="#b9cdf5" stroke-width="6" stroke-linecap="round"/></svg>',
     streetnames: '<svg viewBox="0 0 26 22"><text x="13" y="16" text-anchor="middle" font-family="Sora" font-weight="700" font-size="13" fill="#fff">Aa</text></svg>',
     landmarks: '<svg viewBox="0 0 26 22"><circle cx="13" cy="11" r="5.5" fill="#f0f0f0" stroke="#08080c" stroke-width="2.5"/></svg>',
+    "places-area": '<svg viewBox="0 0 26 22"><circle cx="6" cy="11" r="4" fill="#ffd27a" stroke="#08080c" stroke-width="2"/><text x="11" y="15" font-family="Barlow" font-style="italic" font-weight="700" font-size="11" fill="#ffd27a">Aa</text></svg>',
     jumps: '<svg viewBox="0 0 26 22"><polygon points="13,3 22,18 4,18" fill="#ffe13c" stroke="#08080c" stroke-width="2.5"/></svg>',
     signs: '<svg viewBox="0 0 26 22"><rect x="5" y="5" width="16" height="12" fill="#1f7a43" stroke="#08080c" stroke-width="2"/><rect x="8" y="8" width="10" height="2" fill="#fff"/><rect x="8" y="12" width="7" height="2" fill="#fff"/></svg>',
     garages: '<svg viewBox="0 0 26 22"><rect x="7" y="5" width="12" height="12" fill="#5adcff" stroke="#08080c" stroke-width="2.5"/></svg>',
@@ -135,6 +149,7 @@
     ["streets", "Named street areas", named.length],
     ["streetnames", "Street names", named.length],
     ["landmarks", "Landmarks", data.landmarks.length],
+    ...(data.places?.length ? [["places-area", "Place names", data.places.length]] : []),
     ...Object.entries(data.kinds).map(([k, v]) => [k, v.label + (v.pts.length > 1 && !v.label.endsWith("s") ? "s" : ""), v.pts.length]),
     ...(data.signs?.length ? [["signs", "Highway signs", data.signs.length]] : []),
     ...(Object.keys(events).length ? [["-", "Events"]] : []),
@@ -306,7 +321,7 @@
   /* ---------- export: the whole map with the layers that are on, as a PNG ---------- */
   const PNG = 4096;
   const STYLE_PROPS = ["display", "fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap",
-    "stroke-linejoin", "opacity", "font-family", "font-size", "font-weight", "letter-spacing", "paint-order", "text-anchor"];
+    "stroke-linejoin", "opacity", "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "paint-order", "text-anchor"];
   const loadImg = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
   const dataUrl = async (src) => {
     const b = await (await fetch(src)).blob();
