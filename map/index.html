@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rockport Map · NFS Most Wanted Together</title>
+  <meta name="description" content="Interactive map of Rockport from Need for Speed: Most Wanted (2005): boroughs, neighbourhoods, streets, landmarks, pursuit breakers, hiding spots, jumps, safehouses and more, read from the game's own files.">
+  <meta name="theme-color" content="#080705">
+  <link rel="icon" href="../media/mark-64.png" type="image/png">
+  <link rel="canonical" href="https://dreamingsaints.com/most-wanted-together/map/">
+  <meta property="og:title" content="Rockport Map · NFS Most Wanted (2005)">
+  <meta property="og:description" content="Every neighbourhood, street, pursuit breaker and hiding spot in Rockport, from the game's own data.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../mw.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body class="map-page">
+  <header class="nav">
+    <a class="brand" href="/"><img src="../media/mark-64.png" alt="" width="30" height="30">Dreaming Saints</a>
+    <nav aria-label="Page">
+      <a href="../">The mod</a>
+      <a href="./" aria-current="page">Map</a>
+      <a href="../#download" class="pill">Download</a>
+    </nav>
+  </header>
+
+  <main class="map-main">
+    <header class="map-head">
+      <div>
+        <p class="crumb"><a href="../">Most Wanted Together</a><span class="sep">/</span>Map</p>
+        <h1><img src="../media/ui/t-rockport.png" alt="Rockport" width="666" height="162"></h1>
+      </div>
+      <a class="btn glass" href="https://github.com/StCost/most-wanted-together-site/issues/new?title=Map%3A%20" target="_blank" rel="noopener">Give a suggestion</a>
+    </header>
+
+    <div class="map-wrap">
+      <aside class="legend mw-box striped" aria-label="Map layers">
+        <div class="mw-head">
+          <h2><img src="../media/ui/h-legend.png" alt="Legend" width="168" height="52"></h2>
+          <div class="all">
+            <button type="button" id="fold" class="fold" aria-expanded="true" aria-controls="layers" aria-label="Hide the legend" title="Hide the legend">−</button>
+            <button type="button" data-all="on">On</button>
+            <button type="button" data-all="off">Off</button>
+          </div>
+        </div>
+        <ul class="layers" id="layers"></ul>
+        <details class="index">
+          <summary><img src="../media/ui/h-streets.png" alt="Streets by number" width="430" height="52"></summary>
+          <ol id="street-index"></ol>
+          <p class="note">Names as heard on the police radio. "?" = unclear.</p>
+        </details>
+      </aside>
+
+      <div class="map-frame mw-box">
+        <div class="viewport" id="viewport" tabindex="0" aria-label="Rockport map. Drag to move, scroll to zoom.">
+          <div class="world" id="world">
+            <img class="base" src="assets/base.webp" alt="" draggable="false">
+            <img class="raster" data-layer="boroughs" src="assets/boroughs.png" alt="" draggable="false">
+            <img class="raster" data-layer="nozone" src="assets/nozone.png" alt="" draggable="false">
+            <svg id="svg" viewBox="0 0 4096 4096" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+          <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+          <button type="button" data-zoom="reset" class="ico" aria-label="Show the whole map" title="Show the whole map (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" class="fill"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg></button>
+          <button type="button" id="fullscreen" class="ico" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="close" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+          <button type="button" id="export" class="wide" title="Save the map with the layers that are on">PNG</button>
+        </div>
+        <div class="tip" id="tip" role="status" hidden></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="foot">Dreaming Saints<br><span class="fine">Need for Speed and Most Wanted are trademarks of Electronic Arts. Unofficial fan project, not affiliated with EA.</span></footer>
+  <script src="map.js"></script>
+</body>
+</html>
