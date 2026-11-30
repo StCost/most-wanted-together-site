@@ -37,7 +37,9 @@
     const SRC = { sign: "road sign", checked: "police radio, race list", high: "police radio", medium: "police radio", low: "police radio (unclear)" };
     const note = s.conf === "community"
       ? `<small>Source: players${s.radio ? `, police radio ("${esc(s.radio)}")` : ""}</small>`
-      : `<small>Source: ${SRC[s.conf] || "police radio"}</small>`;
+      : s.conf === "checked" && s.via?.length
+        ? `<small>Source: police radio, ${s.via.join(", ")}</small>`
+        : `<small>Source: ${SRC[s.conf] || "police radio"}</small>`;
     const g = el("g", { class: "street", "data-tip": `<b>${s.id}</b> ${esc(s.name)}${note}` }, gStreets);
     const d = s.paths.map((p) => "M" + p.join(" ")).join("");
     el("path", { d, stroke: s.color }, g);

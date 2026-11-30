@@ -90,8 +90,11 @@ for s in loc["streets"]["items"]:
     best = max(paths, key=lambda q: sum(np.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]) for i in range(0, len(q) - 2, 2)))
     if best[0] > best[-2]: best = [v for i in range(len(best) - 2, -1, -2) for v in best[i:i + 2]]
     sign = (s.get("highway_sign") or {}).get("text")
+    # where a "checked" name was confirmed: race names, scenery near the road, a Blacklist bio
+    cb = (s.get("checked_by") or "").lower()
+    via = [w for k, w in (("race name", "race list"), ("scenery", "game scenery"), ("blacklist", "Blacklist bio"), ("sign", "road sign")) if k in cb]
     streets.append(dict(id=s["street_id"], name=s.get("name"), conf=s.get("name_confidence"), sign=sign,
-                        kind=s.get("place_kind") or "street", radio=s.get("radio_name"), color=hexc(lighten(base)), paths=paths, label=best))
+                        kind=s.get("place_kind") or "street", radio=s.get("radio_name"), via=via, color=hexc(lighten(base)), paths=paths, label=best))
 
 # ---- places: area names that are not streets (neighbourhoods, parks, a stadium...), from the community check
 # of the street names (locations.json "community") plus street-area names whose place_kind is not "street".
