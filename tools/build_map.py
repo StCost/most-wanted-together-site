@@ -106,6 +106,49 @@ nozone = [dict(x=round(w2p(*s["world_xy"])[0]), y=round(w2p(*s["world_xy"])[1]),
                next_to=[t.title() for t in s["next_to"]], streets=s["street_ids"])
           for s in loc["no_zone_roads"]["spots"]]
 
+# ---- events (locations.json "events", read from gameplay.bin and L2RA.BUN by the district-map tools).
+# Each point is [x, y, title, subtitle]; px_4096 is already in our coordinate space.
+ev = loc.get("events") or {}
+EL = ev.get("legend", {})
+rivals = ev.get("rivals", {})
+EVENT_KINDS = {}            # key -> (label, colour, icon, points); icon "gi:NAME" = game icon, else a drawn shape
+def add_kind(key, leg, label, pts):
+    if not pts: return
+    L = EL.get(leg, {})
+    EVENT_KINDS[key] = (label, tuple(L.get("rgb", (220, 220, 220))), L.get("icon", "dot"), pts)
+P = lambda e: [int(e["px_4096"][0]), int(e["px_4096"][1])]
+races = ev.get("races", [])
+def race_sub(r):
+    bits = [EL.get(r["type"], {}).get("label", r["type"].title())]
+    if r.get("reverse"): bits.append("reversed")
+    if r.get("blacklist"):
+        bits.append("Blacklist " + ", ".join(f"#{b}" for b in r["blacklist"]))
+    return " · ".join(bits)
+for t in ("circuit", "sprint", "lap knockout", "drag", "tollbooth", "speedtrap"):
+    rs = [r for r in races if r["type"] == t and not r.get("rival_race")]
+    add_kind("race-" + t.replace(" ", "-"), t, EL.get(t, {}).get("label", t.title()) + "s",
+             [P(r) + [r["name"], race_sub(r)] for r in rs])
+add_kind("race-rival", "rival", "Blacklist rival races",
+         [P(r) + [r["name"], race_sub(r) + " · vs " + " / ".join(r.get("rival") or ["?"])]
+          for r in races if r.get("rival_race")])
+add_kind("cameras", "camera", "Speed cameras",
+         [P(c) + ["Speed camera", f"Free roam · from Blacklist #{c['blacklist']}"] for c in ev.get("speed_cameras", [])])
+add_kind("challenges", "challenge", "Challenge Series",
+         # vault numbers are internal, not the in-game Challenge Series order, so they are not shown
+         [P(c) + [c["name"], "Challenge Series" + (" · tollbooth time trial" if "tollbooth" in c["vault"].lower() else "")]
+          for c in ev.get("challenges", [])])
+places = ev.get("named_places", [])
+is_police = lambda p: "police" in p["name"].lower()
+is_fire = lambda p: "fire" in p["name"].lower()
+add_kind("police", "police", "Police stations", [P(p) + [p["name"], "Police station"] for p in places if is_police(p)])
+add_kind("fire", "fire", "Fire halls", [P(p) + [p["name"], "Fire hall"] for p in places if is_fire(p)])
+add_kind("places", "story", "Named places",
+         [P(p) + [p["name"], "Named place"] for p in places if not is_police(p) and not is_fire(p)])
+add_kind("story", "story", "Story points", [P(s) + [s["name"], "Story"] for s in ev.get("story_points", [])])
+add_kind("busted", "busted", "Busted spots", [P(b) + ["Busted spot", "Where the game stages a bust"] for b in ev.get("busted_spots", [])])
+EVENT_KINDS["places"] = ("Named places", (255, 255, 255), "diamond", EVENT_KINDS["places"][3]) if "places" in EVENT_KINDS else None
+EVENT_KINDS = {k: v for k, v in EVENT_KINDS.items() if v}
+
 # highway signs: the real in-game sign texts, each at every spot where that sign stands
 signs = [dict(text=h["text"], borough=h.get("borough"), pts=[[round(v) for v in w2p(*p)] for p in h["world_xy"]])
          for h in (loc.get("highway_signs") or {}).get("items", [])]
@@ -113,19 +156,31 @@ signs = [dict(text=h["text"], borough=h.get("borough"), pts=[[round(v) for v in 
 data = dict(size=SZ, image=IMG, signs=signs,
             boroughs=[dict(name=k.title(), x=x, y=y) for k, (x, y) in BPOS.items()],
             neighbourhoods=neigh, streets=streets, landmarks=landmarks, nozone=nozone,
-            kinds={k: dict(label=v[0], color=hexc(v[1]), icon=v[2], pts=pts[k]) for k, v in KINDS.items()})
+            kinds={k: dict(label=v[0], color=hexc(v[1]), icon=v[2], pts=pts[k]) for k, v in KINDS.items()},
+            events={k: dict(label=v[0], color=hexc(v[1]), icon=v[2].replace("gi:", "") if v[2].startswith("gi:") else v[2], pts=v[3])
+                    for k, v in EVENT_KINDS.items()})
 os.makedirs(ASSETS, exist_ok=True)
 with open(os.path.join(OUT, "data.json"), "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 print("data.json:", len(neigh), "neighbourhoods,", len(streets), "streets,", len(landmarks), "landmarks,",
       len(signs), "signs at", sum(len(s["pts"]) for s in signs), "spots,",
       ", ".join(f"{len(v)} {k}" for k, v in pts.items()))
-
-if "--data-only" in sys.argv: sys.exit()
+print("events:", ", ".join(f"{len(v[3])} {k}" for k, v in EVENT_KINDS.items()))
 
 # ---- images from the game install
 sys.path.insert(0, os.path.join(SRC, "tools"))
-import minimap, gameicons, roads
+import gameicons
+
+def event_icons():
+    for k, (_, col, ic, _p) in EVENT_KINDS.items():
+        if ic.startswith("gi:"):
+            gameicons.tinted(ic[3:], col, 48).save(os.path.join(ASSETS, f"icon-{k}.png"), optimize=True)
+
+if "--data-only" in sys.argv:
+    if "--icons" in sys.argv: event_icons(); print("event icons written")
+    sys.exit()
+event_icons()
+import minimap, roads
 
 def tex(fn):
     t = minimap.tiles(f"{GAME}/TRACKS/L2RA/{fn}")

@@ -61,12 +61,21 @@
   const shape = (parent, k) => {
     if (k.icon === "triangle") return el("polygon", { class: "shape", points: "0,-8 8,6 -8,6", fill: k.color }, parent);
     if (k.icon === "square") return el("rect", { class: "shape", x: -5.5, y: -5.5, width: 11, height: 11, fill: k.color }, parent);
+    if (k.icon === "diamond") return el("polygon", { class: "shape", points: "0,-7.5 7.5,0 0,7.5 -7.5,0", fill: k.color }, parent);
+    if (k.icon === "dot") return el("circle", { class: "shape thin", r: 3.5, fill: k.color }, parent);
     return el("image", { href: `assets/icon-${k.key}.png`, x: -11, y: -11, width: 22, height: 22 }, parent);
   };
   for (const [key, k] of Object.entries(data.kinds)) {
     k.key = key;
     const g = group(key);
     for (const [x, y] of k.pts) shape(pin(g, x, y, `<b>${esc(k.label)}</b>`), k);
+  }
+  // events: races, speed cameras, Challenge Series, police and fire, story points, busted spots
+  const events = data.events || {};
+  for (const [key, k] of Object.entries(events)) {
+    k.key = key;
+    const g = group(key);
+    for (const [x, y, title, sub] of k.pts) shape(pin(g, x, y, `<b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}`), k);
   }
 
   // highway signs: a small green sign panel at each spot, the sign's own text in the tooltip
@@ -111,6 +120,14 @@
     signs: '<svg viewBox="0 0 26 22"><rect x="5" y="5" width="16" height="12" fill="#1f7a43" stroke="#08080c" stroke-width="2"/><rect x="8" y="8" width="10" height="2" fill="#fff"/><rect x="8" y="12" width="7" height="2" fill="#fff"/></svg>',
     garages: '<svg viewBox="0 0 26 22"><rect x="7" y="5" width="12" height="12" fill="#5adcff" stroke="#08080c" stroke-width="2.5"/></svg>',
   };
+  // drawn-shape swatches for the event kinds that have no game icon
+  const SHAPE_SW = {
+    diamond: (c) => `<polygon points="13,3 21,11 13,19 5,11" fill="${c}" stroke="#08080c" stroke-width="2.5"/>`,
+    square: (c) => `<rect x="7" y="5" width="12" height="12" fill="${c}" stroke="#08080c" stroke-width="2.5"/>`,
+    triangle: (c) => `<polygon points="13,3 22,18 4,18" fill="${c}" stroke="#08080c" stroke-width="2.5"/>`,
+    dot: (c) => `<circle cx="13" cy="11" r="4" fill="${c}" stroke="#08080c" stroke-width="2"/>`,
+  };
+  for (const [k, v] of Object.entries(events)) if (SHAPE_SW[v.icon]) sw[k] = `<svg viewBox="0 0 26 22">${SHAPE_SW[v.icon](v.color)}</svg>`;
   const LAYERS = [
     ["boroughs", "Borough borders", data.boroughs.length],
     ["hoods", "Neighbourhoods", data.neighbourhoods.length],
@@ -120,22 +137,26 @@
     ["landmarks", "Landmarks", data.landmarks.length],
     ...Object.entries(data.kinds).map(([k, v]) => [k, v.label + (v.pts.length > 1 && !v.label.endsWith("s") ? "s" : ""), v.pts.length]),
     ...(data.signs?.length ? [["signs", "Highway signs", data.signs.length]] : []),
+    ...(Object.keys(events).length ? [["-", "Events"]] : []),
+    ...Object.entries(events).map(([k, v]) => [k, v.label, v.pts.length]),
   ];
   const list = $("#layers");
-  const off = new Set(["signs"]);   // 500+ sign spots: shown on request
+  // busy layers start off and are shown on request
+  const off = new Set(["signs", "busted", "cameras", "challenges", ...Object.keys(events).filter((k) => k.startsWith("race-") && k !== "race-rival")]);
   const apply = () => {
     for (const e of document.querySelectorAll("[data-layer]")) e.style.display = off.has(e.dataset.layer) ? "none" : "";
     for (const b of list.querySelectorAll("button")) b.setAttribute("aria-pressed", String(!off.has(b.dataset.id)));
   };
   for (const [id, label, count] of LAYERS) {
     const li = document.createElement("li");
+    if (id === "-") { li.className = "sep"; li.textContent = label; list.appendChild(li); continue; }
     const icon = sw[id] || `<img src="assets/icon-${id}.png" alt="">`;
     li.innerHTML = `<button type="button" data-id="${id}" aria-pressed="true"><span class="sw">${icon}</span><span class="name">${label}</span><span class="count">${count ?? ""}</span></button>`;
     li.firstChild.addEventListener("click", () => { off.has(id) ? off.delete(id) : off.add(id); apply(); });
     list.appendChild(li);
   }
   for (const b of document.querySelectorAll("[data-all]")) {
-    b.addEventListener("click", () => { off.clear(); if (b.dataset.all === "off") LAYERS.forEach(([id]) => off.add(id)); apply(); });
+    b.addEventListener("click", () => { off.clear(); if (b.dataset.all === "off") LAYERS.forEach(([id]) => id !== "-" && off.add(id)); apply(); });
   }
 
   const idx = $("#street-index");

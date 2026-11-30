@@ -33,6 +33,7 @@
 .layers button[aria-pressed="false"] .sw { opacity: .3; filter: grayscale(1); }
 .layers button[aria-pressed="false"] .name { text-decoration: line-through; }
 .layers .count { font-size: 14px; color: var(--tan); }
+.layers .sep { margin: 8px 14px 4px; padding-top: 8px; border-top: 1px solid var(--line); font: 700 13px var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--amber); grid-column: 1 / -1; }
 .sw { width: 30px; height: 22px; display: grid; place-items: center; }
 .sw img { width: 22px; height: 22px; }
 .sw svg { width: 26px; height: 22px; overflow: visible; }
@@ -104,6 +105,7 @@ html.map-max, html.map-max body { overflow: hidden; }
 #svg text { font-family: var(--body); paint-order: stroke; stroke: #07080d; stroke-linejoin: round; pointer-events: none; }
 #svg .pin { transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) scale(var(--u)); }
 #svg .pin .shape { stroke: #08080c; stroke-width: 2.5; }
+#svg .pin .shape.thin { stroke-width: 1.5; }
 #svg .pin:hover { filter: drop-shadow(0 0 4px #fff); }
 #svg .lbl-hood { font-weight: 700; font-size: 14px; letter-spacing: .04em; stroke-width: 4px; }
 #svg .lbl-boro { font-weight: 700; font-size: 150px; fill: #fff; stroke-width: 22px; letter-spacing: .02em; }
