@@ -130,3 +130,9 @@ html.map-max, html.map-max body { overflow: hidden; }
   .zoom { top: auto; bottom: 10px; right: 10px; }
   .zoom button { width: 32px; height: 32px; font-size: 17px; }
 }
+
+/* the map itself: tan corner brackets; dragging keeps the grabbing hand */
+@media (pointer: fine) {
+  .viewport { cursor: url("../media/cursors/bracket.svg") 14 14, grab; }
+  .viewport.drag { cursor: grabbing; }
+}

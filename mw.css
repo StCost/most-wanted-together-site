@@ -170,3 +170,10 @@ section { padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 64px); }
   .steps li::before { grid-row: span 2; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* cursors: amber arrow, a chevron on anything clickable (mouse only) */
+@media (pointer: fine) {
+  html { cursor: url("media/cursors/arrow.svg") 2 2, auto; }
+  a, button, summary, label, select, [role="button"] { cursor: url("media/cursors/chevron.svg") 2 2, pointer !important; }
+  input, textarea { cursor: text; }
+}
