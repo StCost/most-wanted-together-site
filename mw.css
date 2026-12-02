@@ -177,3 +177,7 @@ section { padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 64px); }
   a, button, summary, label, select, [role="button"] { cursor: url("media/cursors/chevron.svg") 2 2, pointer !important; }
   input, textarea { cursor: text; }
 }
+
+/* text can still be selected and copied, the highlight just is not shown */
+::selection { background: transparent; }
+html { -webkit-tap-highlight-color: transparent; }
