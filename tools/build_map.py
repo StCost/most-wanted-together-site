@@ -113,6 +113,27 @@ for s in streets:
         q = s["label"]; mid = len(q) // 4 * 2
         areas.append(dict(name=s["name"], kind=s["kind"], community=False, note=None, x=round(q[mid]), y=round(q[mid + 1])))
 
+# ---- area names: neighbourhoods inside the game's districts, drawn as district-style labels (no border is known).
+# Player feedback on the map (r/nfsmw, Kitchen-Durian-3698): Heritage Heights and Hillcrest are neighbourhoods,
+# not streets; Petersburg is the south of Rosewood (windmills, bus station, Vic's home; on road signs);
+# Ironwood Estates is the mansions by the forest near Highlander Stadium (the player was not sure: shown with "?").
+AREA_NAMES = {  # name -> (source shown in the tooltip, tentative, position or None = keep the place's own)
+    "Heritage Heights": ("road sign, players", False, None),
+    "Hillcrest": ("road sign, players", False, None),
+    "Petersburg": ("road sign, players", False, (1700, 2265)),
+    "Ironwood Estates": ("players (unsure), race name", True, (1190, 465)),
+}
+area_labels = []
+for name, (src, tentative, pos) in AREA_NAMES.items():
+    p = next((a for a in areas if a["name"] == name), None)
+    x, y = pos or (p["x"], p["y"])
+    z = zone_at(X0 + x / SZ * W, Y0 + (1 - y / SZ) * W)   # the district it lies in gives the colour
+    area_labels.append(dict(name=name, x=x, y=y, source=src, tentative=tentative,
+                            district=nb[z]["name"].title() if z >= 0 else None, color=hexc(COL[nb[z]["name"]]) if z >= 0 else "#e6e6e6"))
+areas = [a for a in areas if a["name"] not in AREA_NAMES]
+# landmark names corrected by players: the game's own name is kept in the tooltip
+LANDMARK_FIX = {"Park Trails": ("Highland Trails", "players (in-game sign)")}
+
 # ---- points
 gp = loc["gameplay_places"]
 pts = {k: [[round(v) for v in w2p(*f["world_xyz"][:2])] for f in gp[k]] for k in
@@ -122,6 +143,9 @@ pts["tollbooths"] = [[round(v) for v in w2p(*m["world_xyz"][:2])] for m in mk if
 pts["garages"] = [[round(v) for v in w2p(*m["world_xyz"][:2])] for m in mk if m["type"] == "GarageMarker"]
 landmarks = [dict(name=l["name"], x=round(w2p(*l["world_xy"])[0]), y=round(w2p(*l["world_xy"])[1]))
              for l in loc["landmarks"]["items"] if l["name"] not in have]
+for l in landmarks:
+    if l["name"] in LANDMARK_FIX:
+        l["game_name"], (l["name"], l["source"]) = l["name"], LANDMARK_FIX[l["name"]]
 nozone = [dict(x=round(w2p(*s["world_xy"])[0]), y=round(w2p(*s["world_xy"])[1]), road_m=s["road_m"],
                next_to=[t.title() for t in s["next_to"]], streets=s["street_ids"])
           for s in loc["no_zone_roads"]["spots"]]
@@ -173,7 +197,7 @@ EVENT_KINDS = {k: v for k, v in EVENT_KINDS.items() if v}
 signs = [dict(text=h["text"], borough=h.get("borough"), pts=[[round(v) for v in w2p(*p)] for p in h["world_xy"]])
          for h in (loc.get("highway_signs") or {}).get("items", [])]
 
-data = dict(size=SZ, image=IMG, signs=signs, places=areas,
+data = dict(size=SZ, image=IMG, signs=signs, places=areas, areas=area_labels,
             boroughs=[dict(name=k.title(), x=x, y=y) for k, (x, y) in BPOS.items()],
             neighbourhoods=neigh, streets=streets, landmarks=landmarks, nozone=nozone,
             kinds={k: dict(label=v[0], color=hexc(v[1]), icon=v[2], pts=pts[k]) for k, v in KINDS.items()},

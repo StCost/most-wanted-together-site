@@ -58,7 +58,7 @@
 
   const gLm = group("landmarks");
   for (const l of data.landmarks) {
-    const p = pin(gLm, l.x, l.y, `<b>${esc(l.name)}</b><small>Landmark</small>`);
+    const p = pin(gLm, l.x, l.y, `<b>${esc(l.name)}</b><small>Landmark${l.source ? `<br>Source: ${esc(l.source)}; the game files say "${esc(l.game_name)}"` : ""}</small>`);
     el("circle", { class: "shape", r: 4.5, fill: "#f0f0f0" }, p);
     const t = el("text", { class: "lbl-lm", x: 8, dy: "0.35em" }, p);
     t.textContent = l.name;
@@ -110,6 +110,12 @@
   for (const n of data.neighbourhoods) {
     const t = el("text", { class: "lbl-hood", fill: n.color, "text-anchor": "middle", dy: "0.35em" }, pin(gHoodNames, ...n.label));
     t.textContent = n.name.toUpperCase();
+  }
+  // smaller neighbourhoods inside the districts (no border known), named from road signs and players
+  for (const a of data.areas || []) {
+    const p = pin(gHoodNames, a.x, a.y, `<b>${esc(a.name)}${a.tentative ? "?" : ""}</b><small>Neighbourhood${a.district ? " · " + esc(a.district) : ""}${a.tentative ? " · not certain" : ""}<br>Source: ${esc(a.source)}</small>`);
+    const t = el("text", { class: "lbl-area", fill: a.color, "text-anchor": "middle", dy: "0.35em" }, p);
+    t.textContent = a.name.toUpperCase() + (a.tentative ? "?" : "");
   }
   const gNoZone = group("nozone");
   for (const z of data.nozone) {
