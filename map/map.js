@@ -289,8 +289,8 @@
     const open = legend.classList.toggle("folded") === false;
     fold.textContent = open ? "−" : "+";
     fold.setAttribute("aria-expanded", open);
-    fold.title = open ? "Hide the legend" : "Show the legend";
-    fold.setAttribute("aria-label", fold.title);
+    fold.dataset.tip = open ? "Hide the legend" : "Show the legend";
+    fold.setAttribute("aria-label", fold.dataset.tip);
   });
 
   /* full screen: the map and the legend (top left, over the map). The browser's own where it exists,
@@ -302,7 +302,7 @@
     const on = isFull();
     fsBtn.classList.toggle("on", on);
     fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
-    fsBtn.title = on ? "Exit full screen (Esc)" : "Full screen";
+    fsBtn.dataset.tip = on ? "Exit full screen (Esc)" : "Full screen";
     document.documentElement.classList.toggle("map-max", on && !native);
   };
   fsBtn.addEventListener("click", () => {

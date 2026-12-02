@@ -136,3 +136,14 @@ html.map-max, html.map-max body { overflow: hidden; }
   .viewport { cursor: url("../media/cursors/bracket.svg") 14 14, grab; }
   .viewport.drag { cursor: grabbing; }
 }
+
+/* designed tooltips: left of the zoom buttons, under the legend toggle */
+[data-tip] { position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; z-index: 6; white-space: nowrap; pointer-events: none;
+  padding: 5px 9px; border: 1px solid var(--amber); background: var(--panel); color: var(--amber);
+  font-size: 12px; letter-spacing: .04em; text-transform: none;
+}
+.zoom [data-tip]:hover::after, .zoom [data-tip]:focus-visible::after { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.all [data-tip]:hover::after, .all [data-tip]:focus-visible::after { left: 0; top: calc(100% + 6px); }
+@media (hover: none) { [data-tip]:hover::after { content: none; } }

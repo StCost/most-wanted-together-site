@@ -41,7 +41,7 @@
         <div class="mw-head">
           <h2><img src="../media/ui/h-legend.png" alt="Legend" width="168" height="52"></h2>
           <div class="all">
-            <button type="button" id="fold" class="fold" aria-expanded="true" aria-controls="layers" aria-label="Hide the legend" title="Hide the legend">−</button>
+            <button type="button" id="fold" class="fold" aria-expanded="true" aria-controls="layers" aria-label="Hide the legend" data-tip="Hide the legend">−</button>
             <button type="button" data-all="on">On</button>
             <button type="button" data-all="off">Off</button>
           </div>
@@ -66,9 +66,9 @@
         <div class="zoom" role="group" aria-label="Zoom">
           <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
           <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
-          <button type="button" data-zoom="reset" class="ico" aria-label="Show the whole map" title="Show the whole map (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" class="fill"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg></button>
-          <button type="button" id="fullscreen" class="ico" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="close" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
-          <button type="button" id="export" class="wide" title="Save the map with the layers that are on">PNG</button>
+          <button type="button" data-zoom="reset" class="ico" aria-label="Show the whole map" data-tip="Show the whole map (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" class="fill"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg></button>
+          <button type="button" id="fullscreen" class="ico" aria-label="Full screen" data-tip="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="open" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="close" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+          <button type="button" id="export" class="wide" aria-label="Save the map as PNG" data-tip="Save the map with the layers that are on">PNG</button>
         </div>
         <div class="tip" id="tip" role="status" hidden></div>
       </div>
