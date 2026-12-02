@@ -13,7 +13,8 @@ gf = GameFont()
 
 # big titles: smoothed, white with a dark outline (like the map's borough names)
 TITLES = {"rockport": "ROCKPORT", "what-you-get": "WHAT YOU GET", "install": "INSTALL", "download": "DOWNLOAD",
-          "ride-with-us": "RIDE WITH US", "screens": "SCREENSHOTS"}
+          "ride-with-us": "RIDE WITH US", "screens": "SCREENSHOTS",
+          "made-by": "MADE BY"}
 for key, text in TITLES.items():
     gf.render(text, 6, WHITE, ow=5).save(os.path.join(OUT, f"t-{key}.png"), optimize=True)
 # panel headers: amber caps at 2x, kept pixel-sharp (as the game's menu windows)
