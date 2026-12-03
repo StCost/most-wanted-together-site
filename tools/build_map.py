@@ -131,7 +131,7 @@ for name, (src, tentative, pos) in AREA_NAMES.items():
     area_labels.append(dict(name=name, x=x, y=y, source=src, tentative=tentative,
                             district=nb[z]["name"].title() if z >= 0 else None, color=hexc(COL[nb[z]["name"]]) if z >= 0 else "#e6e6e6"))
 areas = [a for a in areas if a["name"] not in AREA_NAMES]
-# landmark names corrected by players: the game's own name is kept in the tooltip
+# landmark names corrected by players (the game files have the wrong name)
 LANDMARK_FIX = {"Park Trails": ("Highland Trails", "players (in-game sign)")}
 
 # ---- points
@@ -145,7 +145,7 @@ landmarks = [dict(name=l["name"], x=round(w2p(*l["world_xy"])[0]), y=round(w2p(*
              for l in loc["landmarks"]["items"] if l["name"] not in have]
 for l in landmarks:
     if l["name"] in LANDMARK_FIX:
-        l["game_name"], (l["name"], l["source"]) = l["name"], LANDMARK_FIX[l["name"]]
+        l["name"], l["source"] = LANDMARK_FIX[l["name"]]
 nozone = [dict(x=round(w2p(*s["world_xy"])[0]), y=round(w2p(*s["world_xy"])[1]), road_m=s["road_m"],
                next_to=[t.title() for t in s["next_to"]], streets=s["street_ids"])
           for s in loc["no_zone_roads"]["spots"]]

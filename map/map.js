@@ -58,7 +58,7 @@
 
   const gLm = group("landmarks");
   for (const l of data.landmarks) {
-    const p = pin(gLm, l.x, l.y, `<b>${esc(l.name)}</b><small>Landmark${l.source ? `<br>Source: ${esc(l.source)}; the game files say "${esc(l.game_name)}"` : ""}</small>`);
+    const p = pin(gLm, l.x, l.y, `<b>${esc(l.name)}</b><small>Landmark${l.source ? `<br>Source: ${esc(l.source)}` : ""}</small>`);
     el("circle", { class: "shape", r: 4.5, fill: "#f0f0f0" }, p);
     const t = el("text", { class: "lbl-lm", x: 8, dy: "0.35em" }, p);
     t.textContent = l.name;
