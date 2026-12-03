@@ -37,7 +37,7 @@
     </header>
 
     <div class="map-wrap">
-      <aside class="legend mw-box striped" aria-label="Map layers">
+      <aside class="legend mw-box striped" id="legend" aria-label="Map layers">
         <div class="mw-head">
           <h2><img src="../media/ui/h-legend.png" alt="Legend" width="168" height="52"></h2>
           <div class="all">
@@ -47,7 +47,7 @@
           </div>
         </div>
         <ul class="layers" id="layers"></ul>
-        <details class="index">
+        <details class="index" id="streets">
           <summary><img src="../media/ui/h-streets.png" alt="Streets by number" width="430" height="52"></summary>
           <ol id="street-index"></ol>
           <p class="note">Names from the road signs and the police radio.</p>
@@ -78,5 +78,6 @@
 
   <footer class="foot">Dreaming Saints<br><span class="fine">Need for Speed and Most Wanted are trademarks of Electronic Arts. Unofficial fan project, not affiliated with EA.</span></footer>
   <script src="map.js"></script>
+<script src="../anchors.js" defer></script>
 </body>
 </html>

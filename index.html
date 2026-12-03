@@ -62,7 +62,7 @@
       </dl>
     </section>
 
-    <section class="shots" aria-labelledby="shots-title">
+    <section class="shots" id="screenshots" aria-labelledby="shots-title">
       <h2 class="title" id="shots-title"><img src="media/ui/t-screens.png" alt="Screenshots" width="900" height="162"></h2>
       <div class="reel">
         <figure><img src="media/01_race_start_side_by_side.webp" alt="Two players side by side at a race start" loading="lazy" width="2560" height="1080"></figure>
@@ -127,14 +127,14 @@
       </div>
     </section>
 
-    <section class="find made" aria-labelledby="made-title">
+    <section class="find made" id="made-by" aria-labelledby="made-title">
       <h2 class="title" id="made-title"><img src="media/ui/t-made-by.png" alt="Made by" width="576" height="162"></h2>
       <div class="makers">
         <a class="maker" href="https://dreamingsaints.com/team/stcost/"><img src="https://avatars.fastly.steamstatic.com/bce10ec46b619fd7a8660cc783d36462d44aa89e_full.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><b>StCost</b><span>Reverse engineering, netcode</span></a>
       </div>
     </section>
 
-    <section class="find" aria-labelledby="comm-title">
+    <section class="find" id="community" aria-labelledby="comm-title">
       <h2 class="title" id="comm-title"><img src="media/ui/t-ride-with-us.png" alt="Ride with us" width="846" height="162"></h2>
       <p class="socials">
         <a href="https://discord.com/invite/xQwWSFDC8Y">Discord</a>
@@ -172,5 +172,6 @@
         .catch(() => reveal("Latest"));
     })();
   </script>
+<script src="anchors.js" defer></script>
 </body>
 </html>
