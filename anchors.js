@@ -44,17 +44,26 @@ h2 > img + .hlink, h3 > img + .hlink { vertical-align: middle; }
   };
   const hidden = (h) => h.matches(".visually-hidden, .sr-only") || !h.getClientRects().length;
 
-  for (const t of document.querySelectorAll(TARGETS)) {
-    if (/-title$/.test(t.id)) continue;                                   // aria label targets, not sections
-    if (/^H[23]$/.test(t.tagName) && t.parentElement.closest(TARGETS)?.id && !/-title$/.test(t.parentElement.closest(TARGETS).id)) continue;
-    const h = headingOf(t);
-    if (!h || hidden(h) || h.querySelector(":scope > .hlink")) continue;
-    const a = document.createElement("a");
-    a.className = "hlink"; a.href = "#" + t.id;
-    a.setAttribute("aria-label", "Copy the link to this section");
-    a.innerHTML = '<span aria-hidden="true">#</span>';
-    h.append(a);
-  }
+  // the "#" links: added when the page is idle (finding hidden headings needs a layout); every heading
+  // is found first, then the links go in, so the layout is not redone per heading
+  const addLinks = () => {
+    const heads = [];
+    for (const t of document.querySelectorAll(TARGETS)) {
+      if (/-title$/.test(t.id)) continue;                                   // aria label targets, not sections
+      if (/^H[23]$/.test(t.tagName) && t.parentElement.closest(TARGETS)?.id && !/-title$/.test(t.parentElement.closest(TARGETS).id)) continue;
+      const h = headingOf(t);
+      if (!h || hidden(h) || h.querySelector(":scope > .hlink") || heads.some(([, x]) => x === h)) continue;
+      heads.push([t, h]);
+    }
+    for (const [t, h] of heads) {
+      const a = document.createElement("a");
+      a.className = "hlink"; a.href = "#" + t.id;
+      a.setAttribute("aria-label", "Copy the link to this section");
+      a.innerHTML = '<span aria-hidden="true">#</span>';
+      h.append(a);
+    }
+  };
+  (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(addLinks, { timeout: 2500 });
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   // the bottom edge of whatever is pinned to the top of the window (a sticky or fixed header)
