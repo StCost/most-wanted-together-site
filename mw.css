@@ -154,6 +154,7 @@ section { padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 64px); }
 .socials a:hover { border-color: var(--amber); color: var(--amber); }
 
 .foot { position: relative; z-index: 1; text-align: center; padding: 34px 16px 48px; border-top: 1px solid var(--line); color: var(--mute); font: 600 14px var(--cond); letter-spacing: .3em; text-transform: uppercase; }
+.foot .mail { color: var(--mute); text-transform: none; letter-spacing: .05em; }
 .fine { display: block; margin-top: 10px; font: 400 12px var(--body); letter-spacing: .02em; text-transform: none; opacity: .8; }
 
 @media (max-width: 960px) {
