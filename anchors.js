@@ -25,6 +25,7 @@
   css.textContent = `
 [id] { scroll-margin-top: calc(var(--hl-off, 0px) + 14px); }
 .hl-head { cursor: pointer; }
+.hl-head:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .hl-tip { position: fixed; z-index: 1000; padding: 4px 8px; border-radius: 4px; background: #111; color: #fff;
   font: 600 12px/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; pointer-events: none;
   opacity: 0; transition: opacity .15s; transform: translate(-50%, -100%); }
@@ -48,7 +49,7 @@
       const h = headingOf(t);
       if (!h || h.dataset.hl || h.closest("summary") || hidden(h)) continue;
       h.dataset.hl = t.id;
-      h.classList.add("hl-head");
+      h.classList.add("hl-head"); h.tabIndex = 0; h.setAttribute("aria-description", "Press Enter to copy the link to this section");
     }
   };
   (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(markHeads, { timeout: 2500 });
@@ -80,30 +81,52 @@
     el.scrollIntoView({ behavior: smooth && !reduce.matches ? "smooth" : "instant", block: "start" });
   };
 
-  // "Link copied", just above where the click was, for a moment; read out by screen readers too
-  let tipEl, tipTimer;
+  // "Link copied", just above where the click was, for a moment. The status region exists from the start and its
+  // text is set a moment later, so screen readers announce it every time
+  const tipEl = document.createElement("div");
+  tipEl.className = "hl-tip"; tipEl.setAttribute("role", "status");
+  document.body.append(tipEl);
+  let tipTimer;
   const tip = (x, y) => {
-    if (!tipEl) {
-      tipEl = document.createElement("div"); tipEl.className = "hl-tip"; tipEl.setAttribute("role", "status");
-      document.body.append(tipEl);
-    }
-    tipEl.textContent = "Link copied";
     tipEl.style.left = Math.min(Math.max(x, 50), innerWidth - 50) + "px";
     tipEl.style.top = Math.max(y - 8, 30) + "px";
     tipEl.classList.add("on");
+    tipEl.textContent = "";
+    setTimeout(() => { tipEl.textContent = "Link copied"; }, 40);
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => tipEl.classList.remove("on"), 1300);
   };
-
+  const copyFallback = (url, done) => {
+    const i = document.createElement("textarea"); i.value = url; i.style.cssText = "position:fixed;opacity:0";
+    document.body.append(i); i.select(); try { if (document.execCommand("copy")) done(); } catch (_) {} i.remove();
+  };
+  let wait;
+  // the heading's link goes to the address bar and the clipboard; a double or triple click (selecting the
+  // heading's words) cancels it, so the reader's clipboard is left alone
+  const copyLink = (h, x, y, now) => {
+    const url = location.href.split("#")[0] + "#" + encodeURIComponent(h.dataset.hl);
+    history.replaceState(history.state, "", url);       // the address bar only: no jump, no new history step
+    const done = () => tip(x, y);
+    if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(url).then(done, () => copyFallback(url, done));
+    else copyFallback(url, done);
+  };
+  const onHead = (h, x, y, now) => {
+    clearTimeout(wait);
+    if (now) copyLink(h, x, y); else wait = setTimeout(() => { if (!String(getSelection()).trim()) copyLink(h, x, y); }, 250);
+  };
+  document.addEventListener("keydown", (e) => {
+    const h = e.target.classList && e.target.classList.contains("hl-head") ? e.target : null;
+    if (h && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      const r = h.getBoundingClientRect();
+      onHead(h, r.left + r.width / 2, r.top, true);
+    }
+  });
   document.addEventListener("click", (e) => {
     const h = e.target.closest(".hl-head");
-    if (h && !e.target.closest("a, button, input, select, textarea, label") && !String(getSelection()).trim()) {
-      const url = location.href.split("#")[0] + "#" + encodeURIComponent(h.dataset.hl);
-      history.replaceState(history.state, "", url);       // the address bar only: no jump, no new history step
-      const done = () => tip(e.clientX, e.clientY);
-      if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(url).then(done, () => {});
-      else { const i = document.createElement("textarea"); i.value = url; i.style.cssText = "position:fixed;opacity:0";
-        document.body.append(i); i.select(); try { if (document.execCommand("copy")) done(); } catch (_) {} i.remove(); }
+    if (h && !e.target.closest("a, button, input, select, textarea, label")) {
+      if (e.detail > 1) clearTimeout(wait);               // second click of a double click: selecting words
+      else if (!String(getSelection()).trim()) onHead(h, e.clientX, e.clientY, false);
       return;
     }
     const l = e.target.closest('a[href^="#"]');            // any other link to a section on this page
