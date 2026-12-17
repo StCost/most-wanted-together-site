@@ -87,46 +87,45 @@
   tipEl.className = "hl-tip"; tipEl.setAttribute("role", "status");
   document.body.append(tipEl);
   let tipTimer;
-  const tip = (x, y) => {
+  const tip = (x, y, msg) => {
     tipEl.style.left = Math.min(Math.max(x, 50), innerWidth - 50) + "px";
     tipEl.style.top = Math.max(y - 8, 30) + "px";
     tipEl.classList.add("on");
     tipEl.textContent = "";
-    setTimeout(() => { tipEl.textContent = "Link copied"; }, 40);
+    setTimeout(() => { tipEl.textContent = msg; }, 40);
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => tipEl.classList.remove("on"), 1300);
   };
-  const copyFallback = (url, done) => {
+  const copyFallback = (url) => {
     const i = document.createElement("textarea"); i.value = url; i.style.cssText = "position:fixed;opacity:0";
-    document.body.append(i); i.select(); try { if (document.execCommand("copy")) done(); } catch (_) {} i.remove();
+    document.body.append(i); i.select(); let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    i.remove();
+    return ok;
   };
-  let wait;
-  // the heading's link goes to the address bar and the clipboard; a double or triple click (selecting the
-  // heading's words) cancels it, so the reader's clipboard is left alone
-  const copyLink = (h, x, y, now) => {
+  // the heading's link goes to the address bar and the clipboard, inside the click itself (iOS Safari only
+  // copies within the user's gesture). A double click copies on its first click and then selects the word
+  const copyLink = (h, x, y) => {
     const url = location.href.split("#")[0] + "#" + encodeURIComponent(h.dataset.hl);
     history.replaceState(history.state, "", url);       // the address bar only: no jump, no new history step
-    const done = () => tip(x, y);
-    if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(url).then(done, () => copyFallback(url, done));
-    else copyFallback(url, done);
-  };
-  const onHead = (h, x, y, now) => {
-    clearTimeout(wait);
-    if (now) copyLink(h, x, y); else wait = setTimeout(() => { if (!String(getSelection()).trim()) copyLink(h, x, y); }, 250);
+    const ok = () => tip(x, y, "Link copied"), fail = () => tip(x, y, "Couldn't copy the link");
+    const fallback = () => (copyFallback(url) ? ok() : fail());
+    if (navigator.clipboard && isSecureContext) {
+      try { navigator.clipboard.writeText(url).then(ok, fallback); } catch (_) { fallback(); }
+    } else fallback();
   };
   document.addEventListener("keydown", (e) => {
     const h = e.target.classList && e.target.classList.contains("hl-head") ? e.target : null;
     if (h && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       const r = h.getBoundingClientRect();
-      onHead(h, r.left + r.width / 2, r.top, true);
+      copyLink(h, r.left + r.width / 2, r.top);
     }
   });
   document.addEventListener("click", (e) => {
     const h = e.target.closest(".hl-head");
     if (h && !e.target.closest("a, button, input, select, textarea, label")) {
-      if (e.detail > 1) clearTimeout(wait);               // second click of a double click: selecting words
-      else if (!String(getSelection()).trim()) onHead(h, e.clientX, e.clientY, false);
+      if (e.detail === 1 && !String(getSelection()).trim()) copyLink(h, e.clientX, e.clientY);   // later clicks of a double click select words
       return;
     }
     const l = e.target.closest('a[href^="#"]');            // any other link to a section on this page
