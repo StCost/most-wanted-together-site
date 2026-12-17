@@ -125,7 +125,7 @@
   };
   document.addEventListener("keydown", (e) => {
     const h = e.target.classList && e.target.classList.contains("hl-head") ? e.target : null;
-    if (h && (e.key === "Enter" || e.key === " ")) {
+    if (h && (e.key === "Enter" || e.key === " ") && !e.repeat && !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) {
       e.preventDefault();
       const r = h.getBoundingClientRect();
       copyLink(h, r.left + r.width / 2, r.top);
