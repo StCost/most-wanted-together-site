@@ -102,10 +102,14 @@
     tipTimer = setTimeout(() => tipEl.classList.remove("on"), 1300);
   };
   const copyFallback = (url) => {
-    const i = document.createElement("textarea"); i.value = url; i.style.cssText = "position:fixed;opacity:0";
-    document.body.append(i); i.select(); let ok = false;
+    const prev = document.activeElement;                // keyboard focus goes back where it was
+    const i = document.createElement("textarea"); i.value = url; i.readOnly = true;
+    i.style.cssText = "position:fixed;opacity:0;font-size:16px";     // 16px: iOS does not zoom in on it
+    document.body.append(i); i.focus({ preventScroll: true }); i.select(); i.setSelectionRange(0, url.length);
+    let ok = false;
     try { ok = document.execCommand("copy"); } catch (_) {}
     i.remove();
+    if (prev && prev.focus) prev.focus({ preventScroll: true });
     return ok;
   };
   // the heading's link goes to the address bar and the clipboard, inside the click itself (iOS Safari only
