@@ -52,7 +52,7 @@
       h.classList.add("hl-head"); h.tabIndex = 0; h.setAttribute("aria-description", "Press Enter to copy the link to this section");
     }
   };
-  (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(markHeads, { timeout: 2500 });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { markHeads(); makeTip(); }, { timeout: 2500 });
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   // the bottom edge of whatever is pinned to the top of the window (a sticky or fixed header)
@@ -83,11 +83,16 @@
 
   // "Link copied", just above where the click was, for a moment. The status region exists from the start and its
   // text is set a moment later, so screen readers announce it every time
-  const tipEl = document.createElement("div");
-  tipEl.className = "hl-tip"; tipEl.setAttribute("role", "status");
-  document.body.append(tipEl);
-  let tipTimer;
+  let tipEl, tipTimer;
+  const makeTip = () => {                               // made when first needed: <body> may not exist when the script runs
+    if (tipEl || !document.body) return;
+    tipEl = document.createElement("div");
+    tipEl.className = "hl-tip"; tipEl.setAttribute("role", "status");
+    document.body.append(tipEl);
+  };
   const tip = (x, y, msg) => {
+    makeTip();
+    if (!tipEl) return;
     tipEl.style.left = Math.min(Math.max(x, 50), innerWidth - 50) + "px";
     tipEl.style.top = Math.max(y - 8, 30) + "px";
     tipEl.classList.add("on");
